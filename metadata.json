@@ -1,0 +1,6 @@
+{
+  "name": "chatcam",
+  "description": "India's mobile-first camera, stories, real-time chat, Spotlight, memories, Pulse friends hub, realistic 3D Avatar World, and AI studio built with Firebase and Gemini.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

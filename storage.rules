@@ -1,0 +1,51 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Deny all by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidMedia() {
+      return request.resource.size < 25 * 1024 * 1024 && (
+        request.resource.contentType.matches('image/.*') ||
+        request.resource.contentType.matches('video/.*') ||
+        request.resource.contentType.matches('audio/.*')
+      );
+    }
+
+    // Profile avatars
+    match /avatars/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && request.auth.uid == userId && request.resource.size < 5 * 1024 * 1024 && request.resource.contentType.matches('image/.*');
+    }
+
+    // Private Memories vault — strictly owner-only
+    match /memories/{userId}/{fileName} {
+      allow read, delete: if isSignedIn() && request.auth.uid == userId;
+      allow write: if isSignedIn() && request.auth.uid == userId && isValidMedia();
+    }
+
+    // Chat media (images, videos, voice notes) — authenticated sender writes under own path
+    match /chats/{chatId}/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn() && request.auth.uid == userId && isValidMedia();
+    }
+
+    // 24-hour Stories media
+    match /stories/{userId}/{fileName} {
+      allow read: if isSignedIn();
+      allow write, delete: if isSignedIn() && request.auth.uid == userId && isValidMedia();
+    }
+
+    // Public Spotlight posts
+    match /spotlight/{userId}/{fileName} {
+      allow read: if true;
+      allow write, delete: if isSignedIn() && request.auth.uid == userId && isValidMedia();
+    }
+  }
+}

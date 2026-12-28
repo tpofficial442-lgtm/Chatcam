@@ -1,0 +1,449 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public non-PII profile information for a chatcam member.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9_]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "bio": { "type": "string", "maxLength": 160 },
+        "city": { "type": "string", "maxLength": 40 },
+        "photoURL": { "type": "string", "maxLength": 800 },
+        "ghostMode": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "ghostMode", "createdAt", "updatedAt"]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Private PII and privacy preferences readable only by the account owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 120 },
+        "notifyMessages": { "type": "boolean" },
+        "notifyStories": { "type": "boolean" },
+        "notifyFriends": { "type": "boolean" },
+        "whoCanMessage": { "type": "string", "enum": ["everyone", "friends"] },
+        "whoCanViewStory": { "type": "string", "enum": ["everyone", "friends"] },
+        "locationVisibility": { "type": "string", "enum": ["ghost", "friends"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "notifyMessages", "notifyStories", "notifyFriends", "whoCanMessage", "whoCanViewStory", "locationVisibility", "updatedAt"]
+    },
+    "UserLocation": {
+      "title": "UserLocation",
+      "description": "Explicitly consented live location visible only to the owner and approved friends when sharing is true.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "sharing": { "type": "boolean" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "label": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "sharing", "lat", "lng", "updatedAt"]
+    },
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Unique lowercase username reservation mapped to a user UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "username": { "type": "string", "minLength": 3, "maxLength": 24, "pattern": "^[a-z0-9_]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "createdAt"]
+    },
+    "FriendRecord": {
+      "title": "FriendRecord",
+      "description": "Approved friend entry scoped inside a user's private friends subcollection.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "friendId": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 50 },
+        "username": { "type": "string", "maxLength": 24 },
+        "photoURL": { "type": "string", "maxLength": 800 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "friendId", "displayName", "username", "createdAt"]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "Blocked user record scoped inside the owner's account.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "blockedId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "blockedId", "createdAt"]
+    },
+    "FriendRequest": {
+      "title": "FriendRequest",
+      "description": "Pending, accepted, or rejected friendship request between two users.",
+      "type": "object",
+      "properties": {
+        "fromUid": { "type": "string", "maxLength": 128 },
+        "fromName": { "type": "string", "maxLength": 50 },
+        "fromUsername": { "type": "string", "maxLength": 24 },
+        "fromPhotoURL": { "type": "string", "maxLength": 800 },
+        "toUid": { "type": "string", "maxLength": 128 },
+        "toName": { "type": "string", "maxLength": 50 },
+        "toUsername": { "type": "string", "maxLength": 24 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fromUid", "fromName", "fromUsername", "toUid", "toName", "toUsername", "status", "createdAt", "updatedAt"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "Private direct or group chat thread.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["direct", "group"] },
+        "name": { "type": "string", "maxLength": 60 },
+        "createdBy": { "type": "string", "maxLength": 128 },
+        "participantIds": { "type": "array" },
+        "lastMessageText": { "type": "string", "maxLength": 240 },
+        "lastMessageSenderId": { "type": "string", "maxLength": 128 },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["type", "createdBy", "participantIds", "createdAt", "updatedAt"]
+    },
+    "Message": {
+      "title": "Message",
+      "description": "Individual message inside a chat thread.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 50 },
+        "type": { "type": "string", "enum": ["text", "image", "video", "audio", "snap"] },
+        "text": { "type": "string", "maxLength": 1500 },
+        "mediaUrl": { "type": "string", "maxLength": 1000 },
+        "reactions": { "type": "object" },
+        "readBy": { "type": "array" },
+        "deleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "senderId", "senderName", "type", "deleted", "createdAt", "updatedAt"]
+    },
+    "Story": {
+      "title": "Story",
+      "description": "24-hour expiring photo or video story.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 50 },
+        "authorUsername": { "type": "string", "maxLength": 24 },
+        "authorPhotoURL": { "type": "string", "maxLength": 800 },
+        "mediaUrl": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "caption": { "type": "string", "maxLength": 200 },
+        "filterName": { "type": "string", "maxLength": 40 },
+        "viewCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "expiresAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorUsername", "mediaUrl", "mediaType", "viewCount", "createdAt", "expiresAt"]
+    },
+    "SpotlightPost": {
+      "title": "SpotlightPost",
+      "description": "Public vertical Spotlight post.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 50 },
+        "authorUsername": { "type": "string", "maxLength": 24 },
+        "authorPhotoURL": { "type": "string", "maxLength": 800 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "caption": { "type": "string", "maxLength": 280 },
+        "mediaUrl": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "city": { "type": "string", "maxLength": 40 },
+        "soundLabel": { "type": "string", "maxLength": 60 },
+        "likeCount": { "type": "number" },
+        "commentCount": { "type": "number" },
+        "shareCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorId", "authorName", "authorUsername", "title", "mediaUrl", "mediaType", "likeCount", "commentCount", "shareCount", "createdAt"]
+    },
+    "Memory": {
+      "title": "Memory",
+      "description": "Private saved photo or video in a user's Memories vault.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "mediaUrl": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "album": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "tags": { "type": "array" },
+        "caption": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "mediaUrl", "mediaType", "album", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "In-app notification delivered to a specific recipient.",
+      "type": "object",
+      "properties": {
+        "recipientId": { "type": "string", "maxLength": 128 },
+        "actorId": { "type": "string", "maxLength": 128 },
+        "actorName": { "type": "string", "maxLength": 50 },
+        "type": { "type": "string", "enum": ["friend_request", "friend_accept", "message", "story_reaction", "spotlight_like", "spotlight_comment", "room_invite"] },
+        "text": { "type": "string", "maxLength": 160 },
+        "read": { "type": "boolean" },
+        "refId": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientId", "actorId", "actorName", "type", "text", "read", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User safety report submitted for moderation.",
+      "type": "object",
+      "properties": {
+        "reporterId": { "type": "string", "maxLength": 128 },
+        "targetUserId": { "type": "string", "maxLength": 128 },
+        "category": { "type": "string", "enum": ["spam", "harassment", "inappropriate", "impersonation", "other"] },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterId", "targetUserId", "category", "reason", "createdAt"]
+    },
+    "UserPresence": {
+      "title": "UserPresence",
+      "description": "Live online status and Pulse activity visibility settings.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "online": { "type": "boolean" },
+        "showOnlineStatus": { "type": "boolean" },
+        "activityVisibility": { "type": "string", "enum": ["everyone", "friends", "hidden"] },
+        "status": { "type": "string", "enum": ["available", "busy", "chatting", "playing"] },
+        "customMessage": { "type": "string", "maxLength": 80 },
+        "currentRoomId": { "type": "string", "maxLength": 128 },
+        "currentRoomName": { "type": "string", "maxLength": 60 },
+        "displayName": { "type": "string", "maxLength": 50 },
+        "username": { "type": "string", "maxLength": 24 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "online", "showOnlineStatus", "activityVisibility", "status", "displayName", "username", "lastActiveAt", "updatedAt"]
+    },
+    "SavedAvatar": {
+      "title": "SavedAvatar",
+      "description": "Customizable realistic 3D human avatar configuration saved per user.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 50 },
+        "username": { "type": "string", "maxLength": 24 },
+        "thumbnailUrl": { "type": "string", "maxLength": 1000 },
+        "config": { "type": "object" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "displayName", "username", "config", "updatedAt"]
+    },
+    "SocialRoom": {
+      "title": "SocialRoom",
+      "description": "Unified Pulse Activity Room and interactive 3D Virtual World room.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 160 },
+        "hostId": { "type": "string", "maxLength": 128 },
+        "hostName": { "type": "string", "maxLength": 50 },
+        "isPublic": { "type": "boolean" },
+        "inviteCode": { "type": "string", "minLength": 6, "maxLength": 6 },
+        "environment": { "type": "string", "enum": ["penthouse", "terrace", "loft", "coastal"] },
+        "theme": { "type": "string", "enum": ["sunset", "midnight", "daylight", "emerald"] },
+        "decorations": { "type": "array" },
+        "memberIds": { "type": "array" },
+        "invitedIds": { "type": "array" },
+        "maxMembers": { "type": "number" },
+        "lastJoinCode": { "type": "string", "maxLength": 6 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "hostId", "hostName", "isPublic", "inviteCode", "environment", "theme", "decorations", "memberIds", "invitedIds", "maxMembers", "createdAt", "updatedAt"]
+    },
+    "RoomCode": {
+      "title": "RoomCode",
+      "description": "Exact-match invitation code lookup mapping to a room ID (never listable).",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 6, "maxLength": 6 },
+        "roomId": { "type": "string", "maxLength": 128 },
+        "hostId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "maxLength": 60 },
+        "isPublic": { "type": "boolean" }
+      },
+      "required": ["code", "roomId", "hostId", "name", "isPublic"]
+    },
+    "RoomMemberState": {
+      "title": "RoomMemberState",
+      "description": "Synchronized 3D avatar position, action, and reaction inside a room.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "displayName": { "type": "string", "maxLength": 50 },
+        "username": { "type": "string", "maxLength": 24 },
+        "photoURL": { "type": "string", "maxLength": 1000 },
+        "x": { "type": "number" },
+        "z": { "type": "number" },
+        "rotationY": { "type": "number" },
+        "action": { "type": "string", "enum": ["idle", "smile", "talk", "wave", "walk", "dance"] },
+        "emoji": { "type": "string", "maxLength": 16 },
+        "emojiAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "username", "x", "z", "rotationY", "action", "updatedAt"]
+    },
+    "RoomChatMessage": {
+      "title": "RoomChatMessage",
+      "description": "Real-time group text chat message inside a Pulse/Avatar World room.",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string", "maxLength": 128 },
+        "senderId": { "type": "string", "maxLength": 128 },
+        "senderName": { "type": "string", "maxLength": 50 },
+        "senderPhotoURL": { "type": "string", "maxLength": 1000 },
+        "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "senderId", "senderName", "text", "createdAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Shared cloud-backed media metadata used as fallback when Firebase Storage bucket is unavailable.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "contentType": { "type": "string", "maxLength": 40 },
+        "ext": { "type": "string", "maxLength": 8 },
+        "size": { "type": "number" },
+        "chunkCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "contentType", "ext", "size", "chunkCount", "createdAt"]
+    },
+    "MediaChunk": {
+      "title": "MediaChunk",
+      "description": "Immutable base64-encoded slice belonging to a MediaAsset document.",
+      "type": "object",
+      "properties": {
+        "mediaId": { "type": "string", "maxLength": 128 },
+        "ownerId": { "type": "string", "maxLength": 128 },
+        "index": { "type": "number" },
+        "data": { "type": "string", "minLength": 1, "maxLength": 750000 }
+      },
+      "required": ["mediaId", "ownerId", "index", "data"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public profile records without PII."
+    },
+    "/users/{userId}/private/settings": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Private PII and notification/privacy settings."
+    },
+    "/users/{userId}/location/current": {
+      "schema": { "$ref": "#/entities/UserLocation" },
+      "description": "Opt-in location record controlled by Ghost Mode."
+    },
+    "/users/{userId}/friends/{friendId}": {
+      "schema": { "$ref": "#/entities/FriendRecord" },
+      "description": "Owner's approved friends list."
+    },
+    "/users/{userId}/blocked/{blockedId}": {
+      "schema": { "$ref": "#/entities/BlockedUser" },
+      "description": "Owner's blocked users list."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/Memory" },
+      "description": "Private Memories vault."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "User-scoped notifications."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameClaim" },
+      "description": "Unique lowercase username reservation."
+    },
+    "/friendRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/FriendRequest" },
+      "description": "Friend request workflow records."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/Chat" },
+      "description": "Direct and group chat metadata."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/Message" },
+      "description": "Messages belonging to a chat thread."
+    },
+    "/stories/{storyId}": {
+      "schema": { "$ref": "#/entities/Story" },
+      "description": "24-hour expiring Stories."
+    },
+    "/spotlight/{postId}": {
+      "schema": { "$ref": "#/entities/SpotlightPost" },
+      "description": "Public Spotlight feed items."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/Report" },
+      "description": "Abuse and safety reports."
+    },
+    "/presence/{userId}": {
+      "schema": { "$ref": "#/entities/UserPresence" },
+      "description": "Live Pulse presence & activity status respecting privacy controls."
+    },
+    "/avatars/{userId}": {
+      "schema": { "$ref": "#/entities/SavedAvatar" },
+      "description": "Saved realistic 3D human avatar configs."
+    },
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/SocialRoom" },
+      "description": "Unified Pulse Activity and 3D Virtual World rooms."
+    },
+    "/roomCodes/{code}": {
+      "schema": { "$ref": "#/entities/RoomCode" },
+      "description": "Exact-match invitation code lookup for rooms."
+    },
+    "/rooms/{roomId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/RoomMemberState" },
+      "description": "Real-time 3D avatar transforms and actions inside a room."
+    },
+    "/rooms/{roomId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/RoomChatMessage" },
+      "description": "Real-time group text chat messages inside a room."
+    },
+    "/mediaAssets/{mediaId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Shared media metadata accessible by exact unguessable ID across instances."
+    },
+    "/mediaAssets/{mediaId}/chunks/{chunkIndex}": {
+      "schema": { "$ref": "#/entities/MediaChunk" },
+      "description": "Immutable slices for shared media fallback."
+    }
+  }
+}

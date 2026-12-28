@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en-IN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#0A0D12" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#F7F8FA" media="(prefers-color-scheme: light)" />
+
+    <title>ChatCam</title>
+    <meta
+      name="description"
+      content="Capture moments with live filters, share 24-hour stories, message friends in real time, and explore Pulse and 3D Avatar World on ChatCam."
+    />
+    <meta
+      name="keywords"
+      content="ChatCam, social media web app, camera web app, live filters, face tracking lenses, 24 hour stories, real-time chat, Spotlight short videos, Pulse friends hub, 3D Avatar World, AI creative studio"
+    />
+    <meta name="author" content="ChatCam" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="language" content="English" />
+
+    <!-- OpenGraph / Social Share Cards -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ChatCam" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:title" content="ChatCam" />
+    <meta
+      property="og:description"
+      content="Capture moments with live filters, share 24-hour stories, message friends in real time, and explore Pulse and 3D Avatar World on ChatCam."
+    />
+    <meta property="og:image" content="/src/assets/images/chatcam_hero_og_1798376361584.jpg" />
+    <meta property="og:image:alt" content="Young friends taking a candid rooftop selfie at golden hour with ChatCam" />
+
+    <!-- Twitter / X Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="ChatCam" />
+    <meta
+      name="twitter:description"
+      content="Capture moments with live filters, share 24-hour stories, message friends in real time, and explore Pulse and 3D Avatar World on ChatCam."
+    />
+    <meta name="twitter:image" content="/src/assets/images/chatcam_hero_og_1798376361584.jpg" />
+
+    <!-- Mobile Web App / PWA -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="ChatCam" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Typography: Plus Jakarta Sans (Display) + DM Sans (Body) + JetBrains Mono (Tabular data) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Structured Data (Schema.org JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "ChatCam",
+        "alternateName": "ChatCam Web",
+        "applicationCategory": "SocialNetworkingApplication",
+        "operatingSystem": "Web, Android, iOS",
+        "inLanguage": ["en-IN", "hi-IN"],
+        "description": "Capture moments with live filters, share 24-hour stories, message friends in real time, and explore Pulse and 3D Avatar World on ChatCam.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "INR"
+        },
+        "featureList": [
+          "Front and rear live camera with photo, video recording, and zoom controls",
+          "Color filters, drawing tools, stickers, and face tracking lenses",
+          "Real-time private and group chats with voice messages and reactions",
+          "24-hour Stories with view counts and replies",
+          "Vertical Spotlight short-video feed",
+          "Searchable private Memories vault",
+          "Pulse friends activity hub with live status and group rooms",
+          "Realistic customizable 3D Avatar World and virtual hangout rooms",
+          "Server-secured AI Creative Studio"
+        ]
+      }
+    </script>
+  </head>
+  <body class="bg-[#F7F8FA] text-slate-900 dark:bg-[#0A0D12] dark:text-slate-100 antialiased selection:bg-[#F25C05]/20 selection:text-[#F25C05]">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
